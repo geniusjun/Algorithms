@@ -3,55 +3,87 @@ import java.io.*;
 
 public class Main{
 
-    static int N, C;
-    static Map<Integer, Integer> map;
-    static Set<Integer> set;
-    static List<Node> list;
+    static boolean isGood;
 
-    static class Node{
-        int idx;
-        int order;
-
-        Node(int idx, int order){
-            this.idx = idx;
-            this.order = order;
+    static boolean isMo(String input){
+        for(int i = 0; i < input.length(); i++){
+            char c = input.charAt(i);
+            if(Mo(c)){
+                return true;
+            }
         }
+        return false;
+    }
+
+    static boolean isThree(String input){
+        int moCnt = 0;
+        int jaCnt = 0;
+        for(int i = 0; i < input.length(); i++){
+            char c = input.charAt(i);
+            if(Mo(c)){
+                moCnt++;
+                jaCnt = 0;
+            } else {
+                jaCnt++;
+                moCnt = 0;
+            }
+            if(jaCnt >= 3 || moCnt >= 3){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static boolean isSame(String input){
+        for(int i = 0; i < input.length() - 1; i++){
+            if(input.charAt(i) == input.charAt(i + 1)){
+                if(input.charAt(i) == 'e'){
+                    continue;
+                } else if(input.charAt(i) == 'o'){
+                    continue;
+                } else{
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    static boolean Mo(Character c){
+        if(c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u'){
+            return true;
+        }
+        return false;
     }
 
     public static void main(String[] args) throws IOException{
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        StringTokenizer st = new StringTokenizer(br.readLine());
+        while(true){
+            isGood = true;
+            String input = br.readLine();
+            if(input.equals("end")){
+                break;
+            }
 
-        N = Integer.parseInt(st.nextToken());
-        C = Integer.parseInt(st.nextToken());
+            if(!isMo(input)){
+                isGood = false;
+            }
 
-        map = new HashMap<>();
-        set = new HashSet<>();
-        list = new ArrayList<>();
-        st = new StringTokenizer(br.readLine());
-        for(int i = 0; i < N; i++){
-            int num = Integer.parseInt(st.nextToken());
-            if(!set.contains(num)){
-                set.add(num);
-                map.put(num, map.getOrDefault(num, 0) + 1);
-                list.add(new Node(num, i));
+            if(!isThree(input)){
+                isGood = false;
+            }
+
+
+            if(!isSame(input)){
+                isGood = false;
+            }
+
+            if(isGood){
+                System.out.println("<" + input + ">" + " is acceptable.");
             } else{
-                map.put(num, map.getOrDefault(num, 0) + 1);
+                System.out.println("<" + input + ">" + " is not acceptable.");
             }
-        }
 
-        list.sort((o1, o2) ->{
-            if(map.get(o1.idx).equals(map.get(o2.idx))){
-                return o1.order - o2.order;
-            }
-            return map.get(o2.idx) - map.get(o1.idx);
-        });
-
-        for(int i = 0; i < list.size(); i++){
-            int cnt = map.get(list.get(i).idx);
-            for(int j = 0; j < cnt; j++){
-                System.out.print(list.get(i).idx + " ");
-            }
         }
 
     }

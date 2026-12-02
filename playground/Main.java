@@ -3,55 +3,50 @@ import java.io.*;
 
 public class Main{
 
-    static int N;
-    static List<String> list;
+    static int Y, X;
+    static char[][] arr;
+    static int[][] visited;
 
-    static String removeZero(String input){
-        while(input.startsWith("0") && input.length() != 1){
-            input = input.substring(1);
+    static void go(int y, int x){
+        int nx = x + 1;
+        if(nx < X && arr[y][nx] == '.'){
+            visited[y][nx] = visited[y][x] + 1;
+            go(y, nx);
         }
-        return input;
     }
 
     public static void main(String[] args) throws IOException{
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        N = Integer.parseInt(br.readLine());
-        list = new ArrayList<>();
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        Y = Integer.parseInt(st.nextToken());
+        X = Integer.parseInt(st.nextToken());
 
-        while(N-- > 0){
+        arr = new char[Y][X];
+        visited = new int[Y][X];
+
+        for(int i = 0; i < Y; i++){
             String input = br.readLine();
-            boolean isDigit = false;
-            int startIdx = -1;
-            for(int i = 0; i < input.length(); i++){
-                char c = input.charAt(i);
-                if (Character.isDigit(c)) {
-                    if(!isDigit){
-                        isDigit = true;
-                        startIdx = i;
-                    }
-                } else{
-                    if(isDigit){
-                        String num = removeZero(input.substring(startIdx, i));
-                        list.add(num);
-                    }
-                    isDigit = false;
+            for(int j = 0; j < X; j++){
+                arr[i][j] = input.charAt(j);
+                visited[i][j] = -1;
+            }
+        }
+
+        for(int i = 0; i < Y; i++){
+            for(int j = 0; j < X; j++){
+                if(arr[i][j] == 'c'){
+                    visited[i][j] = 0;
+                    go(i, j);
                 }
             }
-
-            if(isDigit){
-                String num = removeZero(input.substring(startIdx));
-                list.add(num);
-            }
         }
-        list.sort((o1, o2) ->{
-            if(o1.length() != o2.length()){
-                return o1.length() - o2.length();
-            }
-            return o1.compareTo(o2);
-        });
 
-        for(int i = 0; i < list.size(); i++){
-            System.out.println(list.get(i));
+        for(int i = 0; i < Y; i++){
+            for(int j = 0; j < X; j++){
+                System.out.print(visited[i][j] + " ");
+            }
+            System.out.println();
         }
+
     }
 }

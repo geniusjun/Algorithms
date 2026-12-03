@@ -3,50 +3,22 @@ import java.io.*;
 
 public class Main{
 
-    static int Y, X;
-    static char[][] arr;
-    static int[][] visited;
+    static int T, fiveCnt;
 
-    static void go(int y, int x){
-        int nx = x + 1;
-        if(nx < X && arr[y][nx] == '.'){
-            visited[y][nx] = visited[y][x] + 1;
-            go(y, nx);
-        }
-    }
 
     public static void main(String[] args) throws IOException{
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        StringTokenizer st = new StringTokenizer(br.readLine());
-        Y = Integer.parseInt(st.nextToken());
-        X = Integer.parseInt(st.nextToken());
+        T = Integer.parseInt(br.readLine());
+        while(T-- > 0){
+            int num = Integer.parseInt(br.readLine());
+            fiveCnt = 0;
 
-        arr = new char[Y][X];
-        visited = new int[Y][X];
-
-        for(int i = 0; i < Y; i++){
-            String input = br.readLine();
-            for(int j = 0; j < X; j++){
-                arr[i][j] = input.charAt(j);
-                visited[i][j] = -1;
+            for(long i = 5; i <= num; i*=5){
+                fiveCnt += num / i;
             }
-        }
 
-        for(int i = 0; i < Y; i++){
-            for(int j = 0; j < X; j++){
-                if(arr[i][j] == 'c'){
-                    visited[i][j] = 0;
-                    go(i, j);
-                }
-            }
-        }
+            System.out.println(fiveCnt);
 
-        for(int i = 0; i < Y; i++){
-            for(int j = 0; j < X; j++){
-                System.out.print(visited[i][j] + " ");
-            }
-            System.out.println();
         }
-
     }
 }

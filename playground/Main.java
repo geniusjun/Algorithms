@@ -6,17 +6,18 @@ public class Main{
     static int N, M, max, cnt;
     static List<Integer>[] adjList;
     static List<Integer> list;
-    static boolean[] visited;
+    static int[] visited;
 
     static void dfs(int here){
         if(adjList[here].isEmpty()){
             return;
         }
-        for(int there : adjList[here]){
-            if(visited[there]){
+        for(int i = 0; i < adjList[here].size(); i++){
+            int there = adjList[here].get(i);
+            if(visited[there] == 1){
                 continue;
             }
-            visited[there] = true;
+            visited[there] = 1;
             cnt++;
             dfs(there);
         }
@@ -42,8 +43,8 @@ public class Main{
         max = Integer.MIN_VALUE;
         list = new ArrayList<>();
         for(int i = 1; i <= N; i++){
-            visited = new boolean[N + 1];
-            visited[i] = true;
+            visited = new int[N + 1];
+            visited[i] = 1;
             cnt = 1;
             dfs(i);
             if(cnt > max){

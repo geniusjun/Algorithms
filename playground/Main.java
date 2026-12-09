@@ -3,39 +3,11 @@ import java.io.*;
 
 public class Main{
 
-    static int N, M, ret;
-    static int[][] maps, visited;
-    static List<Node> houseList, chickenList;
-
-    static int calStreet(Node house, Node chicken){
-        return Math.abs(house.y - chicken.y) + Math.abs(house.x - chicken.x);
-    }
-
-    static int findStreets(List<Node> curList){
-        int streets = 0;
-        for(int i = 0; i < houseList.size(); i++){
-            int minStreet = Integer.MAX_VALUE;
-            for(int j = 0; j < curList.size(); j++){
-                minStreet = Math.min(minStreet, calStreet(houseList.get(i), curList.get(j)));
-            }
-            streets += minStreet;
-        }
-        return streets;
-    }
-
-    static void dfs(int start, List<Node> curList){
-        if(curList.size() == M){
-            ret = Math.min(ret, findStreets(curList));
-            return;
-        }
-
-        for(int i = start; i < chickenList.size(); i++){
-            curList.add(chickenList.get(i));
-            dfs(i + 1, curList);
-            curList.remove(chickenList.get(i));
-        }
-
-    }
+    static int[] dy = {-1, 0, 1, 0};
+    static int[] dx = {0, 1, 0, -1};
+    static int Y, X, ret;
+    static char[][] maps;
+    static int[][] visited;
 
     static class Node{
         int y;
@@ -47,36 +19,54 @@ public class Main{
         }
     }
 
-    // 치킨 거리 = 집과 가장 가까운 치킨집 사이의 거리
-    // 치킨집마다 개수만큼 구해서 최소구하기
+    static void bfs(int y, int x){
+        visited[y][x] = 1;
+        ArrayDeque<Node> deque = new ArrayDeque<>();
+        deque.addLast(new Node(y, x));
+        while(!deque.isEmpty()){
+            Node front = deque.pollFirst();
+            for(int i = 0; i < 4; i++){
+                int ny = front.y + dy[i];
+                int nx = front.x + dx[i];
+                if(ny < 0 || nx < 0 || ny >= Y || nx >= X || visited[ny][nx] != 0){
+                    continue;
+                }
+                if(maps[ny][nx] == 'L'){
+                    visited[ny][nx] = visited[front.y][front.x] + 1;
+                    ret = Math.max(ret, visited[ny][nx]);
+                    deque.addLast(new Node(ny, nx));
+                }
+            }
+        }
+
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer st = new StringTokenizer(br.readLine());
-        N = Integer.parseInt(st.nextToken());
-        M = Integer.parseInt(st.nextToken());
+        Y = Integer.parseInt(st.nextToken());
+        X = Integer.parseInt(st.nextToken());
 
-        maps = new int[N][N];
-        visited = new int[N][N];
-        houseList = new ArrayList<>();
-        chickenList = new ArrayList<>();
+        maps = new char[Y][X];
+        ret = Integer.MIN_VALUE;
 
-        for(int i = 0; i < N; i++){
-            st = new StringTokenizer(br.readLine());
-            for(int j = 0; j < N; j++){
-                int num = Integer.parseInt(st.nextToken());
-                if(num == 2){
-                    chickenList.add(new Node(i, j));
-                } else if(num == 1){
-                    houseList.add(new Node(i, j));
-                }
-                maps[i][j] = num;
+        for(int i = 0; i < Y; i++){
+            String input = br.readLine();
+            for(int j = 0; j < X; j++){
+                maps[i][j] = input.charAt(j);
             }
         }
-        ret = Integer.MAX_VALUE;
-        List<Node> curList = new ArrayList<>();
-        dfs(0, curList);
 
+        for(int i = 0; i < Y; i++){
+            for(int j = 0; j < X; j++){
+                if(maps[i][j] == 'L'){
+                    visited = new int[Y][X];
+                    bfs(i, j);
+                }
+            }
+        }
 
-        System.out.println(ret);
+        System.out.println(ret - 1);
+
     }
 }

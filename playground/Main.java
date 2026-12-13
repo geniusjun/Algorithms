@@ -3,147 +3,74 @@ import java.io.*;
 
 public class Main{
 
-    static int[] dy = {-1, 0, 1, 0};
-    static int[] dx = {0, 1, 0, -1};
-    static int Y, X, ret;
-    static ArrayDeque<Node> fireDeque;
-    static char[][] maps;
-    static int[][] jVisited, fVisited;
-    static Node jihoon;
+    static int N, A, B, C;
+    static int[][][] visited;
 
     static class Node{
-        int y;
-        int x;
+        int a;
+        int b;
+        int c;
 
-        Node(int y, int x){
-            this.y = y;
-            this.x = x;
+        Node(int a, int b, int c){
+            this.a = a;
+            this.b = b;
+            this.c = c;
         }
     }
 
-    static void fBfs(){
-        while(!fireDeque.isEmpty()){
-            Node front = fireDeque.pollFirst();
-            for(int i = 0; i < 4; i++){
-                int ny = front.y + dy[i];
-                int nx = front.x + dx[i];
-                if(ny < 0 || nx < 0 || ny >= Y || nx >= X || maps[ny][nx] == '#'){
-                    continue;
-                }
-                if(fVisited[ny][nx] != -1){
-                    continue;
-                }
-                fVisited[ny][nx] = fVisited[front.y][front.x] + 1;
-                fireDeque.addLast(new Node(ny, nx));
-            }
-        }
-    }
+    static int[][] damage = {
+            {9, 3, 1},
+            {9, 1, 3},
+            {3, 9, 1},
+            {3, 1, 9},
+            {1, 9, 3},
+            {1, 3, 9}
+    };
 
-    static void jBfs(int y, int x){
-        jVisited[y][x] = 0;
-        ArrayDeque<Node> deque = new ArrayDeque<>();
-        deque.addLast(new Node(y, x));
-        while(!deque.isEmpty()){
-            Node front = deque.pollFirst();
-            for(int i = 0; i < 4; i++){
-                int ny = front.y + dy[i];
-                int nx = front.x + dx[i];
-                if(ny < 0 || nx < 0 || ny >= Y || nx >= X || maps[ny][nx] == '#'){
-                    continue;
-                }
-                if(jVisited[ny][nx] != -1){
-                    continue;
-                }
-                jVisited[ny][nx] = jVisited[front.y][front.x] + 1;
-                deque.addLast(new Node(ny, nx));
-            }
-        }
-    }
-
-    // 불 bfs, 지훈이 bfs 돌리기
-    // 가장자리에 bfs값 최소가 정답, 아무것도 없으면 못가는 것.
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        N = Integer.parseInt(br.readLine());
+        A = 0;
+        B = 0;
+        C = 0;
         StringTokenizer st = new StringTokenizer(br.readLine());
-        Y = Integer.parseInt(st.nextToken());
-        X = Integer.parseInt(st.nextToken());
+        if(N == 3){
+            A = Integer.parseInt(st.nextToken());
+            B = Integer.parseInt(st.nextToken());
+            C = Integer.parseInt(st.nextToken());
+        } else if(N == 2){
+            A = Integer.parseInt(st.nextToken());
+            B = Integer.parseInt(st.nextToken());
+        } else if (N == 1){
+            A = Integer.parseInt(st.nextToken());
+        }
 
-        maps = new char[Y][X];
-        fireDeque = new ArrayDeque<>();
-        for(int i = 0; i < Y; i++){
-            String input = br.readLine();
-            for(int j = 0; j < X; j++){
-                char c = input.charAt(j);
-                if(c == 'F'){
-                    fireDeque.addLast(new Node(i, j));
+        visited = new int[61][61][61];
+        ArrayDeque<Node> deque = new ArrayDeque<>();
+        deque.addLast(new Node(A, B, C));
+        visited[A][B][C] = 1;
+        while(!deque.isEmpty()){
+            Node front = deque.pollFirst();
+            for(int i = 0; i < 6; i++){
+                int damagedA = Math.max(0, front.a - damage[i][0]);
+                int damagedB = Math.max(0, front.b - damage[i][1]);
+                int damagedC = Math.max(0, front.c - damage[i][2]);
+
+                if(damagedA == 0 && damagedB == 0 && damagedC == 0){
+                    visited[0][0][0] = visited[front.a][front.b][front.c];
+                    deque.clear();
+                    break;
                 }
-                if (c == 'J') {
-                    jihoon = new Node(i, j);
+                if(visited[damagedA][damagedB][damagedC] == 0){
+                    visited[damagedA][damagedB][damagedC] = visited[front.a][front.b][front.c] + 1;
+                    deque.addLast(new Node(damagedA, damagedB, damagedC));
                 }
-                maps[i][j] = c;
             }
         }
 
-        jVisited = new int[Y][X];
-        fVisited = new int[Y][X];
-        for(int i = 0; i < Y; i++){
-            Arrays.fill(jVisited[i], -1);
-            Arrays.fill(fVisited[i], -1);
-        }
 
-        int fireSize = fireDeque.size();
-        for(int i = 0; i < fireSize; i++){
-            Node here = fireDeque.pollFirst();
-            fVisited[here.y][here.x] = 0;
-            fireDeque.addLast(here);
-        }
+        System.out.println(visited[0][0][0]);
 
-        fBfs();
-        jBfs(jihoon.y, jihoon.x);
-
-        ret = Integer.MAX_VALUE;
-
-        for(int i = 0; i < Y; i++){
-            if(jVisited[i][0] == -1){
-                continue;
-            }
-            if(fVisited[i][0] == -1 || jVisited[i][0] < fVisited[i][0]){
-                ret = Math.min(ret, jVisited[i][0]);
-            }
-        }
-
-        for(int i = 0; i < Y; i++){
-            if(jVisited[i][X - 1] == -1){
-                continue;
-            }
-            if(fVisited[i][X - 1] == -1 || jVisited[i][X - 1] < fVisited[i][X - 1]){
-                ret = Math.min(ret, jVisited[i][X - 1]);
-            }
-        }
-
-        for(int i = 0; i < X; i++){
-            if(jVisited[0][i] == -1){
-                continue;
-            }
-            if(fVisited[0][i] == -1 || jVisited[0][i] < fVisited[0][i]){
-                ret = Math.min(ret, jVisited[0][i]);
-            }
-        }
-
-        for(int i = 0; i < X; i++){
-            if(jVisited[Y - 1][i] == -1){
-                continue;
-            }
-            if(fVisited[Y - 1][i] == -1 || jVisited[Y - 1][i] < fVisited[Y - 1][i]){
-                ret = Math.min(ret, jVisited[Y - 1][i]);
-            }
-        }
-
-        if(ret == Integer.MAX_VALUE){
-            System.out.println("IMPOSSIBLE");
-        } else{
-            System.out.println(ret + 1);
-        }
 
 
     }

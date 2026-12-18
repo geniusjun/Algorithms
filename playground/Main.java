@@ -3,75 +3,60 @@ import java.io.*;
 
 public class Main{
 
-    static int N, A, B, C;
-    static int[][][] visited;
+    static int N;
+    static long ret;
+    static List<Integer> numList;
+    static List<Character> opList;
 
-    static class Node{
-        int a;
-        int b;
-        int c;
+    static long cal(long num1, long num2, char op){
+        if(op == '+'){
+            return num1 + num2;
+        } else if(op == '-'){
+            return num1 - num2;
+        }
+        return num1 * num2;
+    }
 
-        Node(int a, int b, int c){
-            this.a = a;
-            this.b = b;
-            this.c = c;
+    static void go(int idx, long sum){
+        if(idx == opList.size()){
+            ret = Math.max(ret, sum);
+            return;
+        }
+        // 괄호 안침
+        long nextSum = cal(sum, numList.get(idx + 1), opList.get(idx));
+        go(idx + 1, nextSum);
+
+        // 괄호 쳐서 앞에 꺼 미리 더해오기, 단 현재 연산자가 하나 더 남아있을 때
+        if(idx < opList.size() - 1){
+            long nextnextSum = cal(numList.get(idx + 1), numList.get(idx + 2), opList.get(idx + 1));
+            go(idx + 2, cal(sum, nextnextSum, opList.get(idx)));
         }
     }
 
-    static int[][] damage = {
-            {9, 3, 1},
-            {9, 1, 3},
-            {3, 9, 1},
-            {3, 1, 9},
-            {1, 9, 3},
-            {1, 3, 9}
-    };
 
+    // 괄호를 치고 시작했으면, 다음 거는 치면 안됨.
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         N = Integer.parseInt(br.readLine());
-        A = 0;
-        B = 0;
-        C = 0;
-        StringTokenizer st = new StringTokenizer(br.readLine());
-        if(N == 3){
-            A = Integer.parseInt(st.nextToken());
-            B = Integer.parseInt(st.nextToken());
-            C = Integer.parseInt(st.nextToken());
-        } else if(N == 2){
-            A = Integer.parseInt(st.nextToken());
-            B = Integer.parseInt(st.nextToken());
-        } else if (N == 1){
-            A = Integer.parseInt(st.nextToken());
-        }
+        String input = br.readLine();
 
-        visited = new int[61][61][61];
-        ArrayDeque<Node> deque = new ArrayDeque<>();
-        deque.addLast(new Node(A, B, C));
-        visited[A][B][C] = 1;
-        while(!deque.isEmpty()){
-            Node front = deque.pollFirst();
-            for(int i = 0; i < 6; i++){
-                int damagedA = Math.max(0, front.a - damage[i][0]);
-                int damagedB = Math.max(0, front.b - damage[i][1]);
-                int damagedC = Math.max(0, front.c - damage[i][2]);
+        numList = new ArrayList<>();
+        opList = new ArrayList<>();
 
-                if(damagedA == 0 && damagedB == 0 && damagedC == 0){
-                    visited[0][0][0] = visited[front.a][front.b][front.c];
-                    deque.clear();
-                    break;
-                }
-                if(visited[damagedA][damagedB][damagedC] == 0){
-                    visited[damagedA][damagedB][damagedC] = visited[front.a][front.b][front.c] + 1;
-                    deque.addLast(new Node(damagedA, damagedB, damagedC));
-                }
+        for(int i = 0; i < N; i++){
+            if(i % 2 == 0){
+                numList.add(Integer.parseInt(String.valueOf(input.charAt(i))));
+            } else{
+                opList.add(input.charAt(i));
             }
         }
 
 
-        System.out.println(visited[0][0][0]);
 
+        ret = Integer.MIN_VALUE;
+        go(0, numList.get(0));
 
+        System.out.println(ret);
 
     }
 }

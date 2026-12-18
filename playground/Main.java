@@ -3,60 +3,45 @@ import java.io.*;
 
 public class Main{
 
-    static int N;
-    static long ret;
-    static List<Integer> numList;
-    static List<Character> opList;
+    static int MAX = 100000;
+    static int N, K;
+    static int[] visited;
+    static int[] cnt;
 
-    static long cal(long num1, long num2, char op){
-        if(op == '+'){
-            return num1 + num2;
-        } else if(op == '-'){
-            return num1 - num2;
-        }
-        return num1 * num2;
-    }
-
-    static void go(int idx, long sum){
-        if(idx == opList.size()){
-            ret = Math.max(ret, sum);
-            return;
-        }
-        // 괄호 안침
-        long nextSum = cal(sum, numList.get(idx + 1), opList.get(idx));
-        go(idx + 1, nextSum);
-
-        // 괄호 쳐서 앞에 꺼 미리 더해오기, 단 현재 연산자가 하나 더 남아있을 때
-        if(idx < opList.size() - 1){
-            long nextnextSum = cal(numList.get(idx + 1), numList.get(idx + 2), opList.get(idx + 1));
-            go(idx + 2, cal(sum, nextnextSum, opList.get(idx)));
-        }
-    }
-
-
-    // 괄호를 치고 시작했으면, 다음 거는 치면 안됨.
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        N = Integer.parseInt(br.readLine());
-        String input = br.readLine();
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        N = Integer.parseInt(st.nextToken());
+        K = Integer.parseInt(st.nextToken());
 
-        numList = new ArrayList<>();
-        opList = new ArrayList<>();
+        visited = new int[MAX + 1];
+        cnt = new int[MAX + 1];
 
-        for(int i = 0; i < N; i++){
-            if(i % 2 == 0){
-                numList.add(Integer.parseInt(String.valueOf(input.charAt(i))));
-            } else{
-                opList.add(input.charAt(i));
+        ArrayDeque<Integer> deque = new ArrayDeque<>();
+        visited[N] = 1;
+        cnt[N] = 1;
+        deque.addLast(N);
+
+        while(!deque.isEmpty()){
+            int now = deque.pollFirst();
+            int[] move = {now + 1, now - 1, now * 2};
+            for(int next : move){
+                if(next < 0 || next > MAX){
+                    continue;
+                }
+
+                // 처음 방문하는 경우
+                if(visited[next] == 0){
+                    visited[next] = visited[now] + 1;
+                    cnt[next] = cnt[now];
+                    deque.addLast(next);
+                } else if(visited[next] == visited[now] + 1){ // 이미 방문했어도 여기까지 오는 시간이 같은 경우 그 전까지 왔던 방법들을 계속 축적함.
+                    cnt[next] += cnt[now];
+                }
             }
         }
 
-
-
-        ret = Integer.MIN_VALUE;
-        go(0, numList.get(0));
-
-        System.out.println(ret);
-
+        System.out.println(visited[K] - 1);
+        System.out.println(cnt[K]);
     }
 }

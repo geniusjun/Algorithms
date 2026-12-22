@@ -3,68 +3,82 @@ import java.io.*;
 
 public class Main{
 
-    static int N, K, turn;
+    static int Y, X, x1, y1, x2, y2, ret;
+    static int[] dy = {-1, 0, 1, 0};
+    static int[] dx = {0, 1, 0, -1};
     static boolean isMeet;
-    static int MAX = 500000;
+    static char[][] maps;
     static int[][] visited;
+
+    static class Node{
+        int y;
+        int x;
+
+        Node(int y, int x){
+            this.y = y;
+            this.x = x;
+        }
+    }
+
+
+    // 좌표값 -1 해서 받기
+    // 상하좌우로 가면서 1인것들 담기 (만약 초코바 있으면 그 시간이 정답)
+    // 반복
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer st = new StringTokenizer(br.readLine());
-        N = Integer.parseInt(st.nextToken());
-        K = Integer.parseInt(st.nextToken());
-        if(N == K){ // 같으면 바로 만남
-            System.out.println(0);
-            return;
+        Y = Integer.parseInt(st.nextToken());
+        X = Integer.parseInt(st.nextToken());
+
+        maps = new char[Y][X];
+        visited = new int[Y][X];
+
+        st = new StringTokenizer(br.readLine());
+        y1 = Integer.parseInt(st.nextToken()) - 1;
+        x1 = Integer.parseInt(st.nextToken()) - 1;
+        y2 = Integer.parseInt(st.nextToken()) - 1;
+        x2 = Integer.parseInt(st.nextToken()) - 1;
+
+        for(int i = 0; i < Y; i++){
+            String input = br.readLine();
+            for(int j = 0; j < X; j++){
+                maps[i][j] = input.charAt(j);
+            }
         }
-        visited = new int[2][MAX + 1];
-        visited[0][N] = 1;
+
         isMeet = false;
-        turn = 1;
-        ArrayDeque<Integer> deque = new ArrayDeque<>();
-        deque.addLast(N);
-
-        while (!deque.isEmpty()) {
-            K += turn;
-            if(K > MAX){
-                break;
-            }
-            if (visited[turn % 2][K] != 0) { // 앞으로 갔는데 홀/짝이 맞고, 만났다면 break
-                isMeet = true;
-                break;
-            }
-
-            int qSize = deque.size();
-            for(int i = 0; i < qSize; i++){
-                int now = deque.pollFirst();
-                int[] move = {now + 1, now - 1, now * 2};
-                for(int next : move){
-                    if(next < 0 || next > MAX || visited[turn % 2][next] != 0){
+        ret = 0;
+        ArrayDeque<Node> deque = new ArrayDeque<>();
+        ArrayDeque<Node> tempQ = new ArrayDeque<>();
+        visited[y1][x1] = 1;
+        deque.addLast(new Node(y1, x1));
+        while(!deque.isEmpty()){
+            ret++;
+            while (!deque.isEmpty()) {
+                Node front = deque.pollFirst();
+                for(int i = 0; i < 4; i++){
+                    int ny = front.y + dy[i];
+                    int nx = front.x + dx[i];
+                    if(ny < 0 || nx < 0 || ny >= Y || nx >= X || visited[ny][nx] != 0){
                         continue;
                     }
 
-                    if(next == K){
-                        isMeet = true;
-                        break;
+                    if(maps[ny][nx] == '#'){
+                        System.out.println(ret);
+                        return;
                     }
-                    visited[turn % 2][next] = 1;
-                    deque.addLast(next);
-                }
-                if(isMeet){
-                    break;
+
+                    visited[ny][nx] = 1;
+                    if(maps[ny][nx] == '1'){
+                        tempQ.addLast(new Node(ny, nx));
+                    } else if(maps[ny][nx] == '0'){
+                       deque.addLast(new Node(ny, nx));
+                    }
                 }
             }
-            if(isMeet) {
-                break;
-            }
-            turn++;
+            deque = tempQ;
+            tempQ = new ArrayDeque<>();
         }
-
-        if(isMeet){
-            System.out.println(turn);
-        } else{
-            System.out.println(-1);
-        }
-
     }
 }

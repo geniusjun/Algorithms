@@ -1,49 +1,58 @@
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.PriorityQueue;
-import java.util.StringTokenizer;
+import java.util.*;
+import java.io.*;
 
-public class Main {
+public class Main{
 
-    static class Lecture {
+    static int N, ret;
+
+    static class Node{
+        int pay;
         int day;
-        int price;
 
-        Lecture(int day, int price) {
+        Node(int pay, int day){
+            this.pay = pay;
             this.day = day;
-            this.price = price;
         }
     }
 
-    public static void main(String[] args) throws Exception {
+
+    // n일에 해당하는 것들 PQ에 넣고 거기서 제일 돈 많이 주는 거 뽑기
+    public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int N = Integer.parseInt(br.readLine());
-        List<Lecture> list = new ArrayList<>();
-        for (int i = 0; i < N; i++) {
+        N = Integer.parseInt(br.readLine());
+
+        List<Node> list = new ArrayList<>();
+
+
+        for(int i = 0; i < N; i++){
             StringTokenizer st = new StringTokenizer(br.readLine());
-            int price = Integer.parseInt(st.nextToken());
+            int pay = Integer.parseInt(st.nextToken());
             int day = Integer.parseInt(st.nextToken());
-            list.add(new Lecture(day, price));
+            list.add(new Node(pay, day));
         }
 
         list.sort((o1, o2) -> {
             return o1.day - o2.day;
         });
 
-        PriorityQueue<Integer> pq = new PriorityQueue<>();
-        for (int i = 0; i < N; i++) {
-            pq.add(list.get(i).price);
-            if (pq.size() > list.get(i).day) {
+        PriorityQueue<Node> pq = new PriorityQueue<>((o1,o2)->{
+            return o1.pay - o2.pay;
+        });
+
+        for(int i = 0; i < N; i++){
+            pq.add(list.get(i));
+            if(pq.size() > list.get(i).day){
                 pq.poll();
             }
         }
-        int ret = 0;
-        while (!pq.isEmpty()) {
-            ret += pq.poll();
+        ret = 0;
+        while(!pq.isEmpty()){
+            ret += pq.poll().pay;
         }
 
-        System.out.println(ret);
+        System.out.print(ret);
+
+
+
     }
 }

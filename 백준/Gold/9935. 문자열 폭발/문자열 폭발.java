@@ -1,48 +1,48 @@
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.util.ArrayDeque;
+import java.util.*;
+import java.io.*;
 
-public class Main {
+public class Main{
 
-    static String s, b;
+    static String input, bomb;
+    static ArrayDeque<Character> stack;
+
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        s = br.readLine();
-        b = br.readLine(); // 12ab
-        ArrayDeque<Character> stack = new ArrayDeque<>();
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            stack.add(c);
-            if (stack.size() > b.length() - 1 && c == b.charAt(b.length() - 1)) {
-                ArrayDeque<Character> tempQ = new ArrayDeque<>();
-                boolean isBomb = true;
-                for (int j = b.length() - 1; j >= 0; j--) {
-                    char temp = stack.pollLast();
-                    if (temp == b.charAt(j)) {
-                        tempQ.addLast(temp);
-                    } else {
-                        tempQ.addLast(temp);
-                        isBomb = false;
-                        break;
-                    }
+        input = br.readLine();
+        bomb = br.readLine();
+        stack = new ArrayDeque<>();
+        for(int i = 0; i < input.length(); i++){
+            stack.addLast(input.charAt(i));
+            if(stack.size() >= bomb.length() && stack.peekLast() == bomb.charAt(bomb.length() - 1)){
+                StringBuilder sb = new StringBuilder();
+                for(int j = 0; j < bomb.length(); j++){
+                    sb.append(stack.pollLast());
                 }
-                if (!isBomb) {
-                    while (!tempQ.isEmpty()) {
-                        stack.addLast(tempQ.pollLast());
+                sb.reverse();
+                if(bomb.equals(sb.toString())){
+
+                } else{
+                    String s = sb.toString();
+                    for(int k = 0; k < sb.length(); k++){
+                        stack.addLast(s.charAt(k));
                     }
                 }
             }
         }
-        StringBuilder sb = new StringBuilder();
-        if (stack.isEmpty()) {
+
+        if(stack.isEmpty()){
             System.out.println("FRULA");
-        } else {
-            while (!stack.isEmpty()) {
-                sb.append(stack.pollFirst());
+        } else{
+            StringBuilder sb = new StringBuilder();
+            while(!stack.isEmpty()){
+                sb.append(stack.pollLast());
             }
+            sb.reverse();
             System.out.println(sb);
         }
+
+
+
     }
 }

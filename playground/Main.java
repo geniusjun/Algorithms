@@ -3,82 +3,56 @@ import java.io.*;
 
 public class Main{
 
-    static int Y, X, x1, y1, x2, y2, ret;
-    static int[] dy = {-1, 0, 1, 0};
-    static int[] dx = {0, 1, 0, -1};
-    static boolean isMeet;
-    static char[][] maps;
-    static int[][] visited;
+    static int N, ret;
 
     static class Node{
-        int y;
-        int x;
+        int pay;
+        int day;
 
-        Node(int y, int x){
-            this.y = y;
-            this.x = x;
+        Node(int pay, int day){
+            this.pay = pay;
+            this.day = day;
         }
     }
 
 
-    // 좌표값 -1 해서 받기
-    // 상하좌우로 가면서 1인것들 담기 (만약 초코바 있으면 그 시간이 정답)
-    // 반복
-
+    // n일에 해당하는 것들 PQ에 넣고 거기서 제일 돈 많이 주는 거 뽑기
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        StringTokenizer st = new StringTokenizer(br.readLine());
-        Y = Integer.parseInt(st.nextToken());
-        X = Integer.parseInt(st.nextToken());
+        N = Integer.parseInt(br.readLine());
 
-        maps = new char[Y][X];
-        visited = new int[Y][X];
+        List<Node> list = new ArrayList<>();
 
-        st = new StringTokenizer(br.readLine());
-        y1 = Integer.parseInt(st.nextToken()) - 1;
-        x1 = Integer.parseInt(st.nextToken()) - 1;
-        y2 = Integer.parseInt(st.nextToken()) - 1;
-        x2 = Integer.parseInt(st.nextToken()) - 1;
 
-        for(int i = 0; i < Y; i++){
-            String input = br.readLine();
-            for(int j = 0; j < X; j++){
-                maps[i][j] = input.charAt(j);
-            }
+        for(int i = 0; i < N; i++){
+            StringTokenizer st = new StringTokenizer(br.readLine());
+            int pay = Integer.parseInt(st.nextToken());
+            int day = Integer.parseInt(st.nextToken());
+            list.add(new Node(pay, day));
         }
 
-        isMeet = false;
+        list.sort((o1, o2) -> {
+            return o1.day - o2.day;
+        });
+
+        PriorityQueue<Node> pq = new PriorityQueue<>((o1,o2)->{
+            return o1.pay - o2.pay;
+        });
+
+        for(int i = 0; i < N; i++){
+            pq.add(list.get(i));
+            if(pq.size() > list.get(i).day){
+                pq.poll();
+            }
+        }
         ret = 0;
-        ArrayDeque<Node> deque = new ArrayDeque<>();
-        ArrayDeque<Node> tempQ = new ArrayDeque<>();
-        visited[y1][x1] = 1;
-        deque.addLast(new Node(y1, x1));
-        while(!deque.isEmpty()){
-            ret++;
-            while (!deque.isEmpty()) {
-                Node front = deque.pollFirst();
-                for(int i = 0; i < 4; i++){
-                    int ny = front.y + dy[i];
-                    int nx = front.x + dx[i];
-                    if(ny < 0 || nx < 0 || ny >= Y || nx >= X || visited[ny][nx] != 0){
-                        continue;
-                    }
-
-                    if(maps[ny][nx] == '#'){
-                        System.out.println(ret);
-                        return;
-                    }
-
-                    visited[ny][nx] = 1;
-                    if(maps[ny][nx] == '1'){
-                        tempQ.addLast(new Node(ny, nx));
-                    } else if(maps[ny][nx] == '0'){
-                       deque.addLast(new Node(ny, nx));
-                    }
-                }
-            }
-            deque = tempQ;
-            tempQ = new ArrayDeque<>();
+        while(!pq.isEmpty()){
+            ret += pq.poll().pay;
         }
+
+        System.out.print(ret);
+
+
+
     }
 }

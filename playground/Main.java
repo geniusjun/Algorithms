@@ -3,53 +3,51 @@ import java.io.*;
 
 public class Main{
 
-    static int N, ret;
+    static class Cow{
+        int start;
+        int time;
 
-    static class Problem{
-        int deadLine;
-        int ramen;
-
-        Problem(int deadLine, int ramen){
-            this.deadLine = deadLine;
-            this.ramen = ramen;
+        Cow(int start, int time){
+            this.start = start;
+            this.time = time;
         }
     }
 
-    // 최소를 줄이는 식으로 -> Qsize > deadline 이면 최소 빼기 -> 최소힙
+    // 두 소가 동시에 검문 X
+    // 예를 들어, 한 소가 5초에 도착했고 7초 동안 검문을 받으면, 8초에 도착한 그 다음 소는 12초까지 줄을 서야 검문을 받을 수 있음
+    // 모든 소가 농장에 들어갈 최소 시간
+    // 검문 시간 : 소가 농장에 들어가기 까지 걸리는 시간
+    // 라인스위핑
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        N = Integer.parseInt(br.readLine());
 
-        List<Problem> list = new ArrayList<>();
+        int N = Integer.parseInt(br.readLine());
+        List<Cow> list = new ArrayList<>();
 
         for(int i = 0; i < N; i++){
             StringTokenizer st = new StringTokenizer(br.readLine());
-            int deadLine = Integer.parseInt(st.nextToken());
-            int ramen = Integer.parseInt(st.nextToken());
-            list.add(new Problem(deadLine, ramen));
+            int start = Integer.parseInt(st.nextToken());
+            int time = Integer.parseInt(st.nextToken());
+            list.add(new Cow(start, time));
         }
 
-        list.sort((o1, o2) -> {
-           return o1.deadLine - o2.deadLine;
+        list.sort((o1, o2) ->{
+            return o1.start - o2.start;
         });
 
-        PriorityQueue<Problem> pq = new PriorityQueue<>((o1, o2) ->{
-            return o1.ramen - o2.ramen;
-        });
-
-
-        for(int i = 0; i < N; i++){
-            pq.add(list.get(i));
-            if(pq.size() > list.get(i).deadLine){
-                pq.poll();
+        int l = list.get(0).start;
+        int r = l + list.get(0).time;
+        for(int i = 1; i < N; i++){
+            if(list.get(i).start <= r){
+                l = r;
+                r = l + list.get(i).time;
+            } else{ // l > r
+                l = list.get(i).start;
+                r = l + list.get(i).time;
             }
         }
 
-        ret = 0;
-        while(!pq.isEmpty()){
-            ret += pq.poll().ramen;
-        }
+        System.out.print(r);
 
-        System.out.println(ret);
     }
 }

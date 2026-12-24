@@ -1,56 +1,56 @@
 # [Gold II] 컵라면 - 1781 
 
-[문제 링크](https://www.acmicpc.net/problem/1781) 
+[문제 링크](https://acmicpc.net/problem/1781) 
 
 ### 성능 요약
 
-메모리: 69748 KB, 시간: 792 ms
+메모리: 69120 KB, 시간: 669 ms, 언어: Java 11
 
 ### 분류
 
-자료 구조, 그리디 알고리즘, 정렬, 우선순위 큐
+자료 구조, 그리디, 우선순위 큐, 정렬
 
 ### 제출 일자
 
-2026년 3월 18일 21:07:01
+2026년 12월 24일 12:52:52
 
 ### 문제 설명
 
 <p>상욱 조교는 동호에게 N개의 문제를 주고서, 각각의 문제를 풀었을 때 컵라면을 몇 개 줄 것인지 제시 하였다. 하지만 동호의 찌를듯한 자신감에 소심한 상욱 조교는 각각의 문제에 대해 데드라인을 정하였다.</p>
 
 <table class="table table-bordered" style="width:38%">
-	<tbody>
-		<tr>
-			<th style="width:10%">문제 번호</th>
-			<td style="width:4%">1</td>
-			<td style="width:4%">2</td>
-			<td style="width:4%">3</td>
-			<td style="width:4%">4</td>
-			<td style="width:4%">5</td>
-			<td style="width:4%">6</td>
-			<td style="width:4%">7</td>
-		</tr>
-		<tr>
-			<th>데드라인</th>
-			<td>1</td>
-			<td>1</td>
-			<td>3</td>
-			<td>3</td>
-			<td>2</td>
-			<td>2</td>
-			<td>6</td>
-		</tr>
-		<tr>
-			<th>컵라면 수</th>
-			<td>6</td>
-			<td>7</td>
-			<td>2</td>
-			<td>1</td>
-			<td>4</td>
-			<td>5</td>
-			<td>1</td>
-		</tr>
-	</tbody>
+<tbody>
+<tr>
+<th style="width:10%">문제 번호</th>
+<td style="width:4%">1</td>
+<td style="width:4%">2</td>
+<td style="width:4%">3</td>
+<td style="width:4%">4</td>
+<td style="width:4%">5</td>
+<td style="width:4%">6</td>
+<td style="width:4%">7</td>
+</tr>
+<tr>
+<th>데드라인</th>
+<td>1</td>
+<td>1</td>
+<td>3</td>
+<td>3</td>
+<td>2</td>
+<td>2</td>
+<td>6</td>
+</tr>
+<tr>
+<th>컵라면 수</th>
+<td>6</td>
+<td>7</td>
+<td>2</td>
+<td>1</td>
+<td>4</td>
+<td>5</td>
+<td>1</td>
+</tr>
+</tbody>
 </table>
 
 <p>위와 같은 상황에서 동호가 2, 6, 3, 1, 7, 5, 4 순으로 숙제를 한다면 2, 6, 3, 7번 문제를 시간 내에 풀어 총 15개의 컵라면을 받을 수 있다.</p>

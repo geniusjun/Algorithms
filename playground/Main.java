@@ -3,48 +3,64 @@ import java.io.*;
 
 public class Main{
 
-    static class Node{
-        int start;
-        int end;
+    static class Jewel{
+        int M;
+        int V;
 
-        Node(int start, int end){
-            this.start = start;
-            this.end = end;
+        Jewel(int M, int V){
+            this.M = M;
+            this.V = V;
         }
     }
 
-    // 빨리 끝나는 거 먼저 뽑기? 빨리 끝나는 거 끝나면 그 시간 이후로 가장 빨리 시작하는 거 고르기
+
+    // 가져갈 수 있는 것들 중에서 가장 가격이 비싼것 가져가기 -> 최대힙에서 하나만 가져가기?
+    // 가져갈 수 있는 무게면 힙에 넣기
+    // 다음 거 못가져가는 무게면 최대힙에 있는거 하나 빼가기
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
 
-        int N = Integer.parseInt(br.readLine());
+        int N = Integer.parseInt(st.nextToken());
+        int K = Integer.parseInt(st.nextToken());
 
-        List<Node> list = new ArrayList<>();
-
+        List<Jewel> jewelList = new ArrayList<>();
         for(int i = 0; i < N; i++){
-            StringTokenizer st = new StringTokenizer(br.readLine());
-            int start = Integer.parseInt(st.nextToken());
-            int end = Integer.parseInt(st.nextToken());
-            list.add(new Node(start, end));
+            st = new StringTokenizer(br.readLine());
+            int M = Integer.parseInt(st.nextToken());
+            int V = Integer.parseInt(st.nextToken());
+            jewelList.add(new Jewel(M, V));
         }
 
-        list.sort((o1, o2) ->{
-            if(o1.end == o2.end){
-                return o1.start - o2.start;
-            }
-            return o1.end - o2.end;
+        jewelList.sort((o1, o2) -> {
+           return o1.M - o2.M;
         });
 
-        int l = list.get(0).start;
-        int r = list.get(0).end;
-        long ret = 1;
-        for(int i = 1; i < N; i++){
-            if(list.get(i).start >= r){
-                r = list.get(i).end;
-                ret++;
-            }
+        long ret = 0;
+
+        List<Integer> bagList = new ArrayList<>();
+
+        for(int i = 0; i < K; i++){
+            bagList.add(Integer.parseInt(br.readLine()));
         }
 
+        bagList.sort((o1,o2)->{
+            return o1 - o2;
+        });
+
+        PriorityQueue<Jewel> pq = new PriorityQueue<>((o1, o2) -> {
+            return o2.V - o1.V;
+        });
+        int idx = 0;
+        for(int i = 0; i < bagList.size(); i++){
+            while(idx < jewelList.size() && jewelList.get(idx).M <= bagList.get(i)){
+                pq.add(jewelList.get(idx));
+                idx++;
+            }
+            if(!pq.isEmpty()) {
+                ret += pq.poll().V;
+            }
+        }
 
         System.out.println(ret);
     }

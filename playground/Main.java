@@ -3,43 +3,53 @@ import java.io.*;
 
 public class Main{
 
-    static String input, bomb;
-    static ArrayDeque<Character> stack;
+    static int N, ret;
 
+    static class Problem{
+        int deadLine;
+        int ramen;
 
+        Problem(int deadLine, int ramen){
+            this.deadLine = deadLine;
+            this.ramen = ramen;
+        }
+    }
+
+    // 최소를 줄이는 식으로 -> Qsize > deadline 이면 최소 빼기 -> 최소힙
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        input = br.readLine();
-        bomb = br.readLine();
-        stack = new ArrayDeque<>();
-        for(int i = 0; i < input.length(); i++){
-            stack.addLast(input.charAt(i));
-            if(stack.size() >= bomb.length() && stack.peekLast() == bomb.charAt(bomb.length() - 1)){
-                StringBuilder sb = new StringBuilder();
-                for(int j = 0; j < bomb.length(); j++){
-                    sb.append(stack.pollLast());
-                }
-                sb.reverse();
-                if(!bomb.equals(sb.toString())){
-                    String s = sb.toString();
-                    for(int k = 0; k < sb.length(); k++){
-                        stack.addLast(s.charAt(k));
-                    }
-                }
+        N = Integer.parseInt(br.readLine());
+
+        List<Problem> list = new ArrayList<>();
+
+        for(int i = 0; i < N; i++){
+            StringTokenizer st = new StringTokenizer(br.readLine());
+            int deadLine = Integer.parseInt(st.nextToken());
+            int ramen = Integer.parseInt(st.nextToken());
+            list.add(new Problem(deadLine, ramen));
+        }
+
+        list.sort((o1, o2) -> {
+           return o1.deadLine - o2.deadLine;
+        });
+
+        PriorityQueue<Problem> pq = new PriorityQueue<>((o1, o2) ->{
+            return o1.ramen - o2.ramen;
+        });
+
+
+        for(int i = 0; i < N; i++){
+            pq.add(list.get(i));
+            if(pq.size() > list.get(i).deadLine){
+                pq.poll();
             }
         }
 
-        if(stack.isEmpty()){
-            System.out.println("FRULA");
-        } else{
-            StringBuilder sb = new StringBuilder();
-            while(!stack.isEmpty()){
-                sb.append(stack.pollFirst());
-            }
-            System.out.println(sb);
+        ret = 0;
+        while(!pq.isEmpty()){
+            ret += pq.poll().ramen;
         }
 
-
-
+        System.out.println(ret);
     }
 }
